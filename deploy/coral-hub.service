@@ -1,0 +1,32 @@
+[Unit]
+Description=coral-hub: one owner for the Coral Edge TPU, serving many apps through priority lanes
+Documentation=https://github.com/gradyhnichols/coral-hub
+After=network.target
+
+[Service]
+Type=simple
+# Unprivileged service user (create it first: see docs/INSTALL.md). The udev rule makes the USB node 0666,
+# so no root is needed. UMask=0007 keeps results, job and state files private to the coral user and group.
+User=coral
+Group=coral
+UMask=0007
+Environment=PYTHONUNBUFFERED=1
+# Optional settings (CORAL_*): see the table in README.md. Example: CORAL_SOCK_MODE=660, CORAL_PATH_ROOTS=...
+EnvironmentFile=-/etc/default/coral-hub
+ExecStart=/opt/coral/venv/bin/coral-hub
+Restart=on-failure
+RestartSec=5
+Nice=5
+RuntimeDirectory=coral
+StateDirectory=coral
+MemoryMax=2G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+# Everything the hub writes: the run dir (socket) and state (jobs, heads, stats). Add your own job output dirs here.
+# The "-" prefix makes an absent path non-fatal (for example a Proxmox shared dir that only exists in a container).
+ReadWritePaths=/run/coral /var/lib/coral -/mnt/coral-host
+
+[Install]
+WantedBy=multi-user.target

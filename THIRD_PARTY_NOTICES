@@ -1,0 +1,35 @@
+Third-party notices
+
+coral-hub itself is MIT (see LICENSE). Parts of it derive from, or are designed to run, third-party work.
+
+1. YOLOv9 output decoding
+   The YOLOv9 decode path in coral_hub/models.py (output layout handling, score filtering, box decoding) follows the
+   decoder in dbro/frigate-detector-edgetpu-yolo9 (https://github.com/dbro/frigate-detector-edgetpu-yolo9), which is
+   MIT licensed (text below from that project's LICENSE.md at commit 146b207):
+
+   MIT License
+
+   Copyright (c) 2025 Dan Brown
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. Model weights (not included in this repository)
+   scripts/get-models.sh downloads models from their original sources; none are redistributed here. The YOLOv9
+   weights are derived from YOLOv9 (https://github.com/WongKinYiu/yolov9) and are GPL-3.0. Google Coral models and test
+   images are Apache-2.0. ReLU-CLIP is MIT. See the README, "Models".

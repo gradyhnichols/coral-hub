@@ -1,0 +1,8 @@
+[Unit]
+Description=coral watchdog: deep check of coral-hub, restart or USB re-authorise on failure
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/coral-watchdog
+ExecStart=/usr/local/sbin/coral-watchdog.sh
+Nice=10

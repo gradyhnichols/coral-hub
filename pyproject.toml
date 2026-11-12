@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coral-hub"
+version = "0.1.5"
+description = "One owner for a Coral USB Edge TPU, serving many apps through priority lanes over a unix socket"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Grady Nichols" }]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+keywords = ["coral", "edge-tpu", "tflite", "inference", "frigate", "yolov9", "clip"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+  "Intended Audience :: Developers",
+]
+dependencies = [
+  "numpy",
+  "pillow",
+  "aiohttp>=3.9",
+  "ai-edge-litert",
+]
+
+[project.urls]
+Homepage = "https://github.com/gradyhnichols/coral-hub"
+Issues = "https://github.com/gradyhnichols/coral-hub/issues"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+coral = "coral_hub.cli:main"
+coral-hub = "coral_hub.server:run"
+
+[tool.setuptools]
+packages = ["coral_hub"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
