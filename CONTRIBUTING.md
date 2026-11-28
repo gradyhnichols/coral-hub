@@ -3,6 +3,8 @@
 Thanks for helping. Small, focused changes are easiest to review.
 
 - Run the unit tests first: `pip install -e '.[test]' && pytest`. They need no Coral and no `ai-edge-litert`.
+- Lint and type-check before you push: `pip install ruff mypy && ruff check . && mypy`. CI runs both, the tests on
+  Python 3.10 to 3.13 and a package build on every pull request.
 - If your change touches inference, scheduling or the API, also run the on-hardware checks on a real device:
   `python tests/smoke.py` and `python tests/priority.py` (they talk to a running hub; see `tests/smoke.py` for the
   test images that `scripts/get-models.sh --testimg` downloads).

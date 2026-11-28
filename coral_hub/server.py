@@ -25,8 +25,20 @@ from aiohttp import web
 
 from . import __version__, config
 from . import heads as H
-from .models import (decode, discover, letterbox_rgb, load_clip, load_image, load_letterbox, load_rgb, merge_boxes,
-                     resize_rgb, tile_regions, to_input, zero_shot)
+from .models import (
+    decode,
+    discover,
+    letterbox_rgb,
+    load_clip,
+    load_image,
+    load_letterbox,
+    load_rgb,
+    merge_boxes,
+    resize_rgb,
+    tile_regions,
+    to_input,
+    zero_shot,
+)
 from .tpu import TPUExecutor
 
 DENY = [re.compile(p) for p in config.DENY_PATTERNS]   # CORAL_DENY_PATTERNS: paths matching any of these are never read
@@ -291,7 +303,7 @@ class Hub:
         async with lim:
             full, (W, H) = await loop.run_in_executor(self.pool, load_rgb, src)
         objs, tpu_ms = [], 0.0
-        for (x0, y0, x1, y1) in [(0, 0, W, H)] + tile_regions(W, H, cols, rows, overlap):
+        for (x0, y0, x1, y1) in [(0, 0, W, H), *tile_regions(W, H, cols, rows, overlap)]:
             crop, sc = full[y0:y1, x0:x1], None
             if (spec.letterbox if lb is None else lb):
                 arr, sc = await loop.run_in_executor(self.pool, letterbox_rgb, crop, (spec.w, spec.h))

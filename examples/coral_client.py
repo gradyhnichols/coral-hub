@@ -181,7 +181,7 @@ class Shadow:
                 try:
                     r = hub_infer(raw, m, 'background', 0.05, tiles, self.sock, 20.0, fit)
                     rec['coral'][spec] = {'tpu_ms': r.get('tpu_ms'), 'total_ms': r.get('total_ms'),
-                                          'dets': [list(o['box']) + [round(float(o['score']), 3), o['label']]
+                                          'dets': [[*o['box'], round(float(o['score']), 3), o['label']]
                                                    for o in r.get('objects', []) if o['label'] in KEEP]}
                 except Exception as e:
                     self.st['errors'] += 1

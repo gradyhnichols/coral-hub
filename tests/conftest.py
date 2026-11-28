@@ -11,8 +11,8 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from coral_hub import config, models  # noqa: E402
-from coral_hub.tpu import TPUExecutor  # noqa: E402
+from coral_hub import config, models
+from coral_hub.tpu import TPUExecutor
 
 
 class FakeInterp:

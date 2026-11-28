@@ -1,5 +1,10 @@
 # coral-hub
 
+[![CI](https://github.com/gradyhnichols/coral-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/gradyhnichols/coral-hub/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+
 One owner for a Coral USB Edge TPU, serving many apps.
 
 An Edge TPU can only run one inference at a time, and the Python runtime wants exclusive use of the USB device. That is

@@ -13,8 +13,8 @@ import pytest
 from conftest import jpeg_bytes
 from coral_hub import config, models, server
 from coral_hub import heads as H
-from test_hub import hub, run, with_client            # noqa: F401  (the hub fixture builds a Hub on a mocked TPU)
 from test_heads import CLASSES, npz
+from test_hub import hub, run, with_client  # noqa: F401  (the hub fixture builds a Hub on a mocked TPU)
 
 
 def b64(data):
@@ -310,7 +310,7 @@ def test_job_and_stats_files_are_not_world_readable(hub, tmp_path):
             if st["state"] == "done":
                 return st
             await __import__("asyncio").sleep(0.05)
-    st = run(with_client(hub, go))
+    run(with_client(hub, go))
     for name in ("results.jsonl", "job.json", "status.json"):
         assert os.stat(os.path.join(config.JOBS, "m", name)).st_mode & 0o007 == 0
     f = tmp_path / "x.json"

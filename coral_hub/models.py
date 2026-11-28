@@ -3,6 +3,7 @@ import io
 import json
 import os
 import re
+from typing import Any
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -93,7 +94,7 @@ class ModelSpec:
         if self.h:
             d["input"] = [self.h, self.w]
             d["input_dtype"] = str(np.dtype(self.inp["dtype"]))
-            d["outputs"] = [list(int(s) for s in o["shape"]) for o in self.outs]
+            d["outputs"] = [[int(s) for s in o["shape"]] for o in self.outs]
         if self.load_ms is not None:
             d["load_ms"] = round(self.load_ms, 1)
         return d
@@ -216,7 +217,7 @@ def load_clip(src, s):
     return np.asarray(im.crop((left, top, left + s, top + s)), dtype=np.uint8), orig
 
 
-_TEXTSETS = {}
+_TEXTSETS: dict[str, Any] = {}
 
 
 def textset(name):
@@ -279,11 +280,11 @@ def to_input(spec, arr):
         lo, hi = (-128, 127) if dt == np.int8 else (0, 255)
         return np.clip(np.round(x / scale + zero), lo, hi).astype(dt)[np.newaxis, ...]
     x = arr
-    if spec.task in ("classify", "embed") and dt == np.uint8 and scale:
-        # Google's classifiers were trained on [-1, 1]; when the input quantization is not exactly that
-        # mapping, re-normalize (same rule as pycoral's classify example, mean = std = 128).
-        if not (abs(scale * 128 - 1) < 1e-5 and abs(128 - zero) < 1e-5):
-            x = np.clip((arr.astype(np.float32) - 128) / (128 * scale) + zero, 0, 255).astype(np.uint8)
+    # Google's classifiers were trained on [-1, 1]; when the input quantization is not exactly that
+    # mapping, re-normalize (same rule as pycoral's classify example, mean = std = 128).
+    if (spec.task in ("classify", "embed") and dt == np.uint8 and scale
+            and not (abs(scale * 128 - 1) < 1e-5 and abs(128 - zero) < 1e-5)):
+        x = np.clip((arr.astype(np.float32) - 128) / (128 * scale) + zero, 0, 255).astype(np.uint8)
     if dt == np.int8:
         x = (arr.astype(np.int16) - 128).astype(np.int8)
     return x[np.newaxis, ...]
@@ -391,7 +392,7 @@ def decode(spec, outputs, orig, top_k=5, threshold=0.3, scale=None):
         return {"labels": [{"id": int(i), "label": spec.labels.get(int(i), str(int(i))), "score": round(float(p[i]), 4)}
                            for i in idx if p[i] >= min(threshold, 0.05)]}
     if task == "detect":
-        arrs = [dequant(o[0], d["quantization"]) for o, d in zip(outputs, spec.outs)]
+        arrs = [dequant(o[0], d["quantization"]) for o, d in zip(outputs, spec.outs, strict=False)]
         boxes = next(a for a in arrs if a.ndim == 2 and a.shape[-1] == 4)
         count_arr = next((a for a in arrs if a.size == 1), None)
         rest = [a for a in arrs if a is not boxes and a is not count_arr]
@@ -399,9 +400,7 @@ def decode(spec, outputs, orig, top_k=5, threshold=0.3, scale=None):
         # Which [N] array is the class ids? Ids are whole numbers; scores are fractions in [0, 1]. Output order
         # differs between TF1 and TF2 exports, so decide by the values, not the position.
         is_int = lambda x: bool(np.allclose(x, np.round(x)))
-        if is_int(b) and not is_int(a):
-            a, b = b, a
-        elif is_int(a) and is_int(b) and a.max() <= 1 < b.max():
+        if (is_int(b) and not is_int(a)) or (is_int(a) and is_int(b) and a.max() <= 1 < b.max()):
             a, b = b, a
         classes, scores = a, b
         n = int(count_arr.ravel()[0]) if count_arr is not None else len(scores)
@@ -428,7 +427,7 @@ def decode(spec, outputs, orig, top_k=5, threshold=0.3, scale=None):
         ids, counts = np.unique(m, return_counts=True)
         tot = counts.sum()
         return {"classes": [{"id": int(i), "label": spec.labels.get(int(i), str(int(i))), "share": round(float(c) / tot, 4)}
-                            for i, c in sorted(zip(ids, counts), key=lambda t: -t[1])][:top_k]}
+                            for i, c in sorted(zip(ids, counts, strict=False), key=lambda t: -t[1])][:top_k]}
     if task == "embed":
         v = dequant(outputs[0][0], spec.outs[0]["quantization"]).ravel()
         v = v / (np.linalg.norm(v) or 1.0)
