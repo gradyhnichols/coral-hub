@@ -12,6 +12,7 @@ import os
 import re
 import time
 import zipfile
+from typing import Any
 
 import numpy as np
 
@@ -19,7 +20,7 @@ from . import config
 
 _NAME = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _VER = re.compile(r"[A-Za-z0-9_.-]{1,64}")
-_CACHE = {}
+_CACHE: dict[str, Any] = {}
 
 
 def _ptr(name):

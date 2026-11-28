@@ -17,7 +17,7 @@ from . import config
 
 
 class Request:
-    __slots__ = ("pri", "seq", "model", "tensor", "future", "t_enq")
+    __slots__ = ("future", "model", "pri", "seq", "t_enq", "tensor")
 
     def __init__(self, pri, seq, model, tensor):
         self.pri, self.seq, self.model, self.tensor = pri, seq, model, tensor
@@ -103,7 +103,7 @@ class TPUExecutor:
         spec = self.specs[name]
         if spec.interp is None:
             t = time.monotonic()
-            from ai_edge_litert import interpreter as lit     # imported late so the package imports without the runtime
+            from ai_edge_litert import interpreter as lit  # imported late so the package imports without the runtime
             delegate = lit.load_delegate("libedgetpu.so.1")
             it = lit.Interpreter(model_path=os.path.join(config.MODELS_DIR, spec.file), experimental_delegates=[delegate],
                                  num_threads=config.CPU_THREADS)

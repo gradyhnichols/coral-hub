@@ -14,6 +14,11 @@ license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
 keywords = ["coral", "edge-tpu", "tflite", "inference", "frigate", "yolov9", "clip"]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Operating System :: POSIX :: Linux",
   "Intended Audience :: Developers",
 ]
@@ -30,6 +35,7 @@ Issues = "https://github.com/gradyhnichols/coral-hub/issues"
 
 [project.optional-dependencies]
 test = ["pytest"]
+dev = ["pytest", "ruff", "mypy"]
 
 [project.scripts]
 coral = "coral_hub.cli:main"
@@ -41,3 +47,26 @@ packages = ["coral_hub"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF", "SIM", "C4"]
+# The code keeps a dense, numeric style on purpose: long lines, short names like `l`, small lambdas, %-formatting.
+ignore = ["E501", "E731", "E741", "UP031", "RUF046", "SIM115"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest fixtures are imported from sibling test modules by name (F811); smoke.py is a script that imports late (E402).
+"tests/*" = ["F811", "B017"]
+"tests/smoke.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["coral_hub", "conftest", "test_hub", "test_heads"]
+
+[tool.mypy]
+packages = ["coral_hub"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true

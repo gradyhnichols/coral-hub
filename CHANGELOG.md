@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: tooling
+- CI on GitHub Actions: `ruff check`, `mypy`, the unit tests on Python 3.10, 3.11, 3.12 and 3.13, and an sdist and wheel
+  build checked with `twine check`. Dependabot keeps the workflow actions current.
+- Ruff and mypy settings live in `pyproject.toml`; a `dev` extra installs the tools. Lint fixes only, no behaviour change:
+  sorted imports, `zip(..., strict=False)` made explicit, a nested `if` folded into one, unused test variables dropped.
+- README badges for CI, Python version, license and lint.
+
 ## 0.1.5 (2026-11-11): security hardening after two red-team reviews (separate AI review agents)
 - **Fixed: job id path traversal.** Job ids are validated (`[A-Za-z0-9][A-Za-z0-9_.-]{0,63}`, else 400) and the job directory
   must resolve under `CORAL_JOBS`. A job id that is still running gives 409.

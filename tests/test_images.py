@@ -83,7 +83,7 @@ def test_tile_regions_cover_the_frame_with_overlap():
     assert len(t) == 4
     assert min(x0 for x0, *_ in t) == 0 and min(y0 for _, y0, *_ in t) == 0
     assert max(x1 for _, _, x1, _ in t) == W and max(y1 for *_, y1 in t) == H
-    (a, _, ax1, _), (b, *_) = t[0], t[1]
+    (_, _, ax1, _), (b, *_) = t[0], t[1]
     assert b < ax1                                       # neighbours overlap
     assert models.tile_regions(W, H, 1, 1) == []
 

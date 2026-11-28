@@ -29,7 +29,7 @@ def test_lanes_served_most_urgent_first(executor_factory):
             ex.submit("rt", np.zeros(1, np.uint8), "realtime")]
     assert ex.queues() == {"realtime": 1, "interactive": 1, "batch": 1, "background": 1}   # the running blocker is not queued
     gate.set()
-    for f in [first] + futs:
+    for f in [first, *futs]:
         f.result(5)
     assert log == ["blocker", "rt", "ia", "batch", "bg"]
 
@@ -54,7 +54,7 @@ def test_model_affinity_then_oldest_waiting(executor_factory, monkeypatch):
     futs += [ex.submit("a", z, "background"), ex.submit("b", z, "background"), ex.submit("a", z, "background"),
              ex.submit("a", z, "background")]
     gate.set()
-    for f in [first] + futs:
+    for f in [first, *futs]:
         f.result(5)
     # c is urgent; then a (oldest) runs 2 in a row (the affinity cap), then b has waited longest, then the last a.
     assert log == ["blocker", "c", "a", "a", "b", "a"]
